@@ -1,0 +1,268 @@
+
+-- BRAINROT HUB | COMPACT MOBILE UI
+-- Visual only. No logger, webhooks or external loaders.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BrainrotHubUI"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = playerGui
+
+local PURPLE = Color3.fromRGB(145, 65, 255)
+local DARK = Color3.fromRGB(24, 12, 36)
+local HEADER = Color3.fromRGB(57, 25, 83)
+local ROW = Color3.fromRGB(42, 29, 57)
+local BUTTON = Color3.fromRGB(112, 53, 76)
+local WHITE = Color3.fromRGB(245, 240, 255)
+local LIGHT_PURPLE = Color3.fromRGB(192, 145, 255)
+
+-- MAIN WINDOW
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.fromOffset(330, 310)
+main.Position = UDim2.new(0.5, -165, 0.5, -155)
+main.BackgroundColor3 = DARK
+main.BorderSizePixel = 0
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius =
+    UDim.new(0, 23)
+
+local outline = Instance.new("UIStroke")
+outline.Color = PURPLE
+outline.Thickness = 3
+outline.Parent = main
+
+-- MOBILE SCALE
+local scale = Instance.new("UIScale")
+scale.Parent = main
+
+local function updateScale()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+
+    local viewport = camera.ViewportSize
+
+    scale.Scale = math.clamp(
+        math.min(viewport.X / 390, viewport.Y / 400),
+        0.60,
+        1
+    )
+end
+
+updateScale()
+
+local function connectCamera()
+    local camera = workspace.CurrentCamera
+    if camera then
+        camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+    end
+end
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+    updateScale()
+    connectCamera()
+end)
+
+connectCamera()
+
+-- HEADER
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 78)
+header.BackgroundColor3 = HEADER
+header.BorderSizePixel = 0
+header.Parent = main
+
+Instance.new("UICorner", header).CornerRadius =
+    UDim.new(0, 21)
+
+local logo = Instance.new("TextLabel")
+logo.Size = UDim2.new(1, -60, 0, 33)
+logo.Position = UDim2.fromOffset(14, 9)
+logo.BackgroundTransparency = 1
+logo.Text = "🧠 BRAINROT HUB"
+logo.TextColor3 = WHITE
+logo.TextSize = 20
+logo.Font = Enum.Font.GothamBold
+logo.TextXAlignment = Enum.TextXAlignment.Left
+logo.Parent = header
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -20, 0, 18)
+subtitle.Position = UDim2.fromOffset(15, 48)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "XI SCRIPTS  •  TRADE CONTROL"
+subtitle.TextColor3 = LIGHT_PURPLE
+subtitle.TextSize = 11
+subtitle.Font = Enum.Font.GothamBold
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.Parent = header
+
+-- HIDE BUTTON
+local hideButton = Instance.new("TextButton")
+hideButton.Size = UDim2.fromOffset(34, 34)
+hideButton.Position = UDim2.new(1, -45, 0, 10)
+hideButton.BackgroundColor3 = Color3.fromRGB(119, 56, 177)
+hideButton.Text = "−"
+hideButton.TextColor3 = WHITE
+hideButton.TextSize = 24
+hideButton.Font = Enum.Font.GothamBold
+hideButton.Parent = header
+
+Instance.new("UICorner", hideButton).CornerRadius =
+    UDim.new(0, 12)
+
+-- DIVIDER
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(1, 0, 0, 4)
+divider.Position = UDim2.fromOffset(0, 78)
+divider.BackgroundColor3 = Color3.fromRGB(255, 239, 44)
+divider.BorderSizePixel = 0
+divider.Parent = main
+
+-- OPTIONS
+local function createRow(icon, name, y)
+
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -22, 0, 50)
+    row.Position = UDim2.fromOffset(11, y)
+    row.BackgroundColor3 = ROW
+    row.BorderSizePixel = 0
+    row.Parent = main
+
+    Instance.new("UICorner", row).CornerRadius =
+        UDim.new(0, 15)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(91, 69, 115)
+    stroke.Thickness = 1.5
+    stroke.Parent = row
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -95, 1, 0)
+    label.Position = UDim2.fromOffset(10, 0)
+    label.BackgroundTransparency = 1
+    label.Text = icon .. "  " .. name
+    label.TextColor3 = WHITE
+    label.TextSize = 15
+    label.Font = Enum.Font.GothamBold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = row
+
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.fromOffset(70, 34)
+    toggle.Position = UDim2.new(1, -80, 0.5, -17)
+    toggle.BackgroundColor3 = BUTTON
+    toggle.Text = "OFF"
+    toggle.TextColor3 = WHITE
+    toggle.TextSize = 15
+    toggle.Font = Enum.Font.GothamBold
+    toggle.Parent = row
+
+    Instance.new("UICorner", toggle).CornerRadius =
+        UDim.new(0, 11)
+
+    -- VISUAL ONLY
+    local active = false
+
+    toggle.MouseButton1Click:Connect(function()
+        active = not active
+
+        toggle.Text = active and "ON" or "OFF"
+
+        toggle.BackgroundColor3 = active
+            and Color3.fromRGB(75, 130, 90)
+            or BUTTON
+    end)
+end
+
+createRow("❄️", "Freeze Trade", 94)
+createRow("🗑️", "Clear Items", 154)
+createRow("🛡️", "Anti Bypass", 214)
+
+-- FOOTER WITH EXTRA SPACE
+local footer = Instance.new("TextLabel")
+footer.Size = UDim2.new(1, -20, 0, 20)
+footer.Position = UDim2.new(0, 10, 1, -25)
+footer.BackgroundTransparency = 1
+footer.Text = "♧ @andrs.juega3 ♧"
+footer.TextColor3 = LIGHT_PURPLE
+footer.TextSize = 14
+footer.Font = Enum.Font.GothamBold
+footer.Parent = main
+
+-- LEFT RESTORE BUTTON
+local restore = Instance.new("TextButton")
+restore.Name = "RestoreButton"
+restore.Size = UDim2.fromOffset(112, 39)
+restore.Position = UDim2.new(0, 12, 0.5, -20)
+restore.BackgroundColor3 = Color3.fromRGB(57, 25, 83)
+restore.Text = "🧠 XI HUB"
+restore.TextColor3 = LIGHT_PURPLE
+restore.TextSize = 17
+restore.Font = Enum.Font.GothamBold
+restore.Visible = false
+restore.Parent = gui
+
+Instance.new("UICorner", restore).CornerRadius =
+    UDim.new(0, 19)
+
+local restoreStroke = Instance.new("UIStroke")
+restoreStroke.Color = PURPLE
+restoreStroke.Thickness = 2
+restoreStroke.Parent = restore
+
+-- HIDE / RESTORE
+hideButton.MouseButton1Click:Connect(function()
+    main.Visible = false
+    restore.Visible = true
+end)
+
+restore.MouseButton1Click:Connect(function()
+    main.Visible = true
+    restore.Visible = false
+end)
+
+-- DRAG WINDOW
+local dragging = false
+local dragStart
+local startPosition
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
